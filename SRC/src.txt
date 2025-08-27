@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desafio Pokémon – Painel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Desafio Pokémon — Jornada no Switch</h1>
+      <div class="toolbar">
+        <button id="btnAdd" class="primary">+ Adicionar Treinador</button>
+        <button id="btnExport" title="Exportar dados em JSON">Exportar</button>
+        <label class="pill" for="importFile">Importar
+          <input id="importFile" type="file" accept="application/json" style="display:none" />
+        </label>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Ranking -->
+      <section class="card">
+        <h2>Ranking & Filtros</h2>
+        <div class="row" style="margin-bottom:10px">
+          <input id="q" type="text" placeholder="Buscar treinador..." />
+          <select id="gameFilter">
+            <option value="">Todos os jogos</option>
+            <option value="SV">Scarlet/Violet</option>
+            <option value="SwSh">Sword/Shield</option>
+          </select>
+          <select id="sort">
+            <option value="gyms">Ordenar: Ginásios concluídos</option>
+            <option value="last">Ordenar: Última conclusão (mais cedo)</option>
+            <option value="name">Ordenar: Nome (A→Z)</option>
+          </select>
+          <button id="btnApply">Aplicar</button>
+          <button id="btnClear">Limpar</button>
+        </div>
+        <table class="table" id="rankTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Treinador</th>
+              <th>Jogo</th>
+              <th>Ginásios</th>
+              <th>Último Concluído</th>
+              <th>Time Bloqueado?</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="help">Critérios: mais ginásios concluídos → em caso de empate, quem concluiu por último mais cedo → depois nome.</p>
+      </section>
+
+      <!-- Caps -->
+      <section class="card">
+        <h2>Tetos de Nível por Ginásio & Prazos (48h)</h2>
+        <div class="caps-grid" id="capsGrid"></div>
+        <p class="help">Quando o <b>primeiro treinador</b> finalizar um ginásio, o maior nível informado define o <b>teto</b> e inicia um prazo de <b>48h</b>.</p>
+      </section>
+    </div>
+
+    <!-- Lista -->
+    <section class="card" style="margin-top:16px">
+      <h2>Treinadores</h2>
+      <div id="list" style="display:grid; gap: 12px;"></div>
+    </section>
+
+    <!-- Aba de Fotos -->
+    <section class="card tab-container">
+      <div class="tab-buttons">
+        <button class="tab-button active" data-tab="trainers">Treinadores</button>
+        <button class="tab-button" data-tab="team-photos">Fotos do Time</button>
+      </div>
+      
+      <div class="tab-content active" id="trainers-tab"></div>
+      
+      <div class="tab-content" id="team-photos-tab">
+        <h2>Fotos dos Times</h2>
+        <div class="upload-area" id="uploadArea">
+          <p>Clique ou arraste aqui para adicionar uma foto do time</p>
+          <input type="file" id="teamPhotoUpload" accept="image/*" multiple style="display: none;" />
+        </div>
+        <div class="team-photos" id="teamPhotosContainer"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span class="help">Regras-chave: equipe fixa (6 + 1 inicial), sem lendários, exclusividade por Pokémon, jogos SV/SwSh, teto de nível e prazo de 2 dias após o primeiro finalista.</span>
+    </footer>
+  </div>
+
+  <!-- Template -->
+  <template id="trainerTpl">
+    <!-- (mesmo conteúdo do template original) -->
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>

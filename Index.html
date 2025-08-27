@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desafio Pokémon – Painel</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121a2b;
+      --muted: #9fb0d3;
+      --text: #e8efff;
+      --accent: #6aa3ff;
+      --accent-2: #8bd3ff;
+      --danger: #ff6b6b;
+      --ok: #4cd4a8;
+      --warn: #ffb84d;
+      --border: #1f2a44;
+      --shadow: 0 8px 30px rgba(0,0,0,.4);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial; background: linear-gradient(180deg, #0b1220 0%, #0e1629 100%); color: var(--text); }
+    .container { max-width: 1200px; margin: 32px auto; padding: 0 16px; }
+    header { display:flex; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    h1 { font-size: clamp(22px, 3vw, 32px); margin:0; letter-spacing: 0.5px; }
+    .toolbar { display:flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select, input[type="text"], input[type="number"], input[type="datetime-local"], input[type="file"] { 
+      background: #0f1730; color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; outline: none; box-shadow: inset 0 -2px 0 rgba(255,255,255,0.03);
+    }
+    button { cursor:pointer; border: 1px solid #2a3a66; transition: transform .04s ease, background .2s ease, border-color .2s ease; }
+    button:hover { background: #132045; }
+    button:active { transform: translateY(1px) scale(0.99); }
+    .primary { background: linear-gradient(180deg, #6aa3ff, #4a7de3); border-color: transparent; color: #06122e; font-weight: 700; }
+    .primary:hover { filter: brightness(1.05); }
+    .danger { background: linear-gradient(180deg, #ff7d7d, #ff4d4d); color: #2b0b0b; border: none; }
+    .ok { background: linear-gradient(180deg, #58e2b9, #39c59c); color: #05251c; border: none; }
+
+    .grid { display:grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 980px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+    .card { background: radial-gradient(1200px 300px at -10% -10%, rgba(106,163,255,.1), transparent 40%), linear-gradient(180deg, rgba(20,30,55,.6), rgba(18,26,43,.9)); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 18px; color: var(--accent-2); }
+    .muted { color: var(--muted); }
+    .row { display:flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .chips { display:flex; gap: 6px; flex-wrap: wrap; }
+    .chip { background:#0e1933; border:1px solid var(--border); padding:6px 10px; border-radius: 999px; font-size:12px; }
+    .table { width:100%; border-collapse: collapse; }
+    .table th, .table td { padding: 10px 8px; border-bottom: 1px dashed #223259; text-align: left; }
+    .table th { color: var(--muted); font-weight: 600; font-size: 12px; letter-spacing: .4px; }
+    .table td { font-size: 14px; }
+    .tag { padding: 4px 8px; border-radius: 999px; font-size: 12px; border:1px solid var(--border); background: #0c1633; }
+    .tag.ok { background: rgba(88,226,185,.15); border-color: rgba(88,226,185,.25); color: #6af0c8; }
+    .tag.warn { background: rgba(255,184,77,.15); border-color: rgba(255,184,77,.3); color: #ffd18a; }
+    .tag.danger { background: rgba(255,109,109,.15); border-color: rgba(255,109,109,.3); color: #ffb0b0; }
+
+    .trainer-card { display:grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: start; }
+    .avatar { width: 92px; height: 92px; border-radius: 12px; background: #0f1730; border: 1px solid var(--border); display:flex; align-items: center; justify-content: center; overflow: hidden; }
+    .avatar img { width:100%; height:100%; object-fit: cover; }
+    .trainer-head { display:flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .trainer-name { font-weight: 700; font-size: 16px; }
+    .pill { border:1px solid var(--border); padding:4px 8px; border-radius:999px; font-size:12px; color: var(--muted); }
+
+    .team { display:grid; grid-template-columns: repeat(7, minmax(110px, 1fr)); gap: 8px; }
+    .team input { width: 100%; }
+
+    .caps-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 720px){ .caps-grid { grid-template-columns: repeat(2, 1fr);} }
+
+    .footer { margin-top: 24px; display:flex; gap: 8px; justify-content: flex-end; }
+    .help { font-size: 12px; color: var(--muted); }
+    .small { font-size: 12px; }
+    .reset-btn { 
+      margin-top: 8px; 
+      padding: 4px 8px; 
+      font-size: 11px; 
+      background: rgba(255, 109, 109, 0.2); 
+      border: 1px solid rgba(255, 109, 109, 0.3); 
+      color: #ffb0b0; 
+    }
+    .gym-btn {
+      position: relative;
+    }
+    .gym-btn::after {
+      content: " (clique para desmarcar)";
+      font-size: 0;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .gym-btn.ok::after {
+      font-size: 10px;
+      opacity: 0.7;
+    }
+    .level-input {
+      width: 80px !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Desafio Pokémon — Jornada no Switch</h1>
+      <div class="toolbar">
+        <button id="btnAdd" class="primary">+ Adicionar Treinador</button>
+        <button id="btnExport" title="Exportar dados em JSON">Exportar</button>
+        <label class="pill" for="importFile">Importar
+          <input id="importFile" type="file" accept="application/json" style="display:none" />
+        </label>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Painel de Filtros e Ranking -->
+      <section class="card">
+        <h2>Ranking & Filtros</h2>
+        <div class="row" style="margin-bottom:10px">
+          <input id="q" type="text" placeholder="Buscar treinador..." />
+          <select id="gameFilter">
+            <option value="">Todos os jogos</option>
+            <option value="SV">Scarlet/Violet</option>
+            <option value="SwSh">Sword/Shield</option>
+          </select>
+          <select id="sort">
+            <option value="gyms">Ordenar: Ginásios concluídos</option>
+            <option value="last">Ordenar: Última conclusão (mais cedo)</option>
+            <option value="name">Ordenar: Nome (A→Z)</option>
+          </select>
+          <button id="btnApply">Aplicar</button>
+          <button id="btnClear">Limpar</button>
+        </div>
+        <table class="table" id="rankTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Treinador</th>
+              <th>Jogo</th>
+              <th>Ginásios</th>
+              <th>Último Concluído</th>
+              <th>Time Bloqueado?</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="help">Critérios: mais ginásios concluídos → em caso de empate, quem concluiu por último mais cedo → depois nome.</p>
+      </section>
+
+      <!-- Painel de Tetos de Nível e Prazos -->
+      <section class="card">
+        <h2>Tetos de Nível por Ginásio & Prazos (48h)</h2>
+        <div class="caps-grid" id="capsGrid"></div>
+        <p class="help">Quando o <b>primeiro treinador</b> finalizar um ginásio, o maior nível informado define o <b>teto</b> e inicia um prazo de <b>48h</b> para os demais concluírem.</p>
+      </section>
+    </div>
+
+    <!-- Lista de Treinadores -->
+    <section class="card" style="margin-top:16px">
+      <h2>Treinadores</h2>
+      <div id="list" style="display:grid; gap: 12px;"></div>
+    </section>
+
+    <footer class="footer">
+      <span class="help">Regras-chave: equipe fixa (6 + 1 inicial), sem lendários/semi/pseudo, exclusividade por Pokémon, jogos SV/SwSh, teto de nível por ginásio e prazo de 2 dias após o primeiro finalista.</span>
+    </footer>
+  </div>
+
+  <template id="trainerTpl">
+    <div class="card trainer-card" data-id="">
+      <div class="avatar"><img alt="avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 120 120\'%3E%3Crect width=\'120\' height=\'120\' fill=\'%230f1730\'/%3E%3Ctext x=\'50%25\' y=\'54%25\' text-anchor=\'middle\' font-family=\'monospace\' font-size=\'12\' fill=\'%239fb0d3\'%3Esem foto%3C/text%3E%3C/svg%3E'" /></div>
+      <div>
+        <div class="trainer-head">
+          <div class="row" style="gap:10px">
+            <input class="name" type="text" placeholder="Nome do treinador" />
+            <select class="game">
+              <option value="SV">Scarlet/Violet</option>
+              <option value="SwSh">Sword/Shield</option>
+            </select>
+            <span class="pill gyms">0/8</span>
+          </div>
+          <div class="row">
+            <button class="ok btnLock">Bloquear Time</button>
+            <button class="danger btnRemove">Remover</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin:8px 0">
+          <input class="photo" type="text" placeholder="URL da foto do time" style="flex:1" />
+          <button class="btnApplyPhoto">Aplicar Foto</button>
+          <input class="maxlvl level-input" type="number" min="1" placeholder="Nível" title="Maior nível atual" />
+        </div>
+
+        <div class="team" style="margin-bottom:8px">
+          <input class="p p1" type="text" placeholder="Pokémon 1" />
+          <input class="p p2" type="text" placeholder="Pokémon 2" />
+          <input class="p p3" type="text" placeholder="Pokémon 3" />
+          <input class="p p4" type="text" placeholder="Pokémon 4" />
+          <input class="p p5" type="text" placeholder="Pokémon 5" />
+          <input class="p p6" type="text" placeholder="Pokémon 6" />
+          <input class="p pi" type="text" placeholder="Inicial" />
+        </div>
+
+        <div class="row" style="justify-content: space-between; margin-bottom:6px">
+          <div class="chips" data-dup=""></div>
+          <div class="row small">
+            <label><input class="chkUnique" type="checkbox" /> Enforce exclusividade de Pokémon</label>
+          </div>
+        </div>
+
+        <div class="row" style="flex-wrap: wrap; gap:6px">
+          <span class="muted small">Marcar ginásio concluído:</span>
+          <div class="chips gyms-buttons"></div>
+        </div>
+
+        <div class="row" style="margin-top:8px; gap:6px">
+          <button class="btnSave">Salvar</button>
+          <button class="btnCompleteAll">Marcar todos (debug)</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    // ====== Persistência ======
+    const KEY = 'pokemon_challenge_v2';
+    let state = JSON.parse(localStorage.getItem(KEY) || '{}');
+
+    if (!state.trainers) state.trainers = [];
+    if (!state.caps) state.caps = Array.from({length:8}, () => ({ level:null, firstCompletedAt:null }));
+
+    function save() { localStorage.setItem(KEY, JSON.stringify(state)); renderAll(); }
+
+    // ====== Utilidades ======
+    const fmtDate = ts => ts ? new Date(ts).toLocaleString() : '-';
+    const now = () => Date.now();
+    const ms48h = 48*60*60*1000;
+    const clamp = (n, a, b) => Math.min(Math.max(n, a), b);
+
+    function deadlineInfo(cap){
+      if(!cap.firstCompletedAt) return { label:'Aguardando 1º finalista', cls:'warn' };
+      const end = cap.firstCompletedAt + ms48h;
+      const rem = end - now();
+      if (rem <= 0) return { label:'Prazo encerrado', cls:'danger' };
+      const h = Math.floor(rem/3600000);
+      const m = Math.floor((rem%3600000)/60000);
+      return { label:`Faltam ${h}h ${m}m`, cls: h<6? 'danger' : (h<24? 'warn' : 'ok') };
+    }
+
+    function gymsDone(t){ return (t.gyms||[]).filter(Boolean).length; }
+    function lastDoneAt(t){ return (t.gymsAt||[]).filter(Boolean).slice(-1)[0] || null; }
+
+    function uniquePokemonList(){
+      const set = new Set();
+      (state.trainers||[]).forEach(t=>{
+        if(!t.unique) return;
+        (t.team||[]).forEach(p=>{ if(p) set.add(p.trim().toLowerCase()); });
+      });
+      return set;
+    }
+
+    // Função para atualizar os tetos de nível baseado nos treinadores
+    function updateLevelCaps() {
+      // Para cada ginásio
+      for (let gymIndex = 0; gymIndex < 8; gymIndex++) {
+        let maxLevel = null;
+        let firstCompletionTime = null;
+        
+        // Encontrar o nível máximo entre todos os treinadores que completaram este ginásio
+        state.trainers.forEach(t => {
+          if (t.gyms && t.gyms[gymIndex]) {
+            const level = parseInt(t.maxlvl || 0);
+            if (level > 0) {
+              if (maxLevel === null || level > maxLevel) {
+                maxLevel = level;
+              }
+            }
+            
+            // Encontrar o primeiro tempo de conclusão
+            if (t.gymsAt && t.gymsAt[gymIndex]) {
+              if (firstCompletionTime === null || t.gymsAt[gymIndex] < firstCompletionTime) {
+                firstCompletionTime = t.gymsAt[gymIndex];
+              }
+            }
+          }
+        });
+        
+        // Atualizar o cap apenas se houver treinadores que completaram este ginásio
+        if (maxLevel !== null) {
+          state.caps[gymIndex].level = maxLevel;
+        }
+        
+        if (firstCompletionTime !== null) {
+          state.caps[gymIndex].firstCompletedAt = firstCompletionTime;
+        }
+      }
+    }
+
+    // ====== Render caps ======
+    function renderCaps(){
+      const grid = document.getElementById('capsGrid');
+      grid.innerHTML = '';
+      state.caps.forEach((cap, idx)=>{
+        const info = deadlineInfo(cap);
+        const el = document.createElement('div');
+        el.className = 'card';
+        el.innerHTML = `
+          <div class="row" style="justify-content: space-between; align-items: start;">
+            <div>
+              <div style="font-weight:700; margin-bottom:4px">Ginásio ${idx+1}</div>
+              <div class="small muted">Teto de nível: <b>${cap.level ?? '-'}</b></div>
+              <div class="small muted">1º finalista: <b>${fmtDate(cap.firstCompletedAt)}</b></div>
+            </div>
+            <span class="tag ${info.cls}">${info.label}</span>
+          </div>
+          <button class="reset-btn" data-gym="${idx}">Resetar Timer</button>`;
+        grid.appendChild(el);
+      });
+      
+      // Adicionar event listeners para os botões de reset
+      document.querySelectorAll('.reset-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const gymIndex = parseInt(e.target.dataset.gym);
+          if (confirm(`Tem certeza que deseja resetar o timer do Ginásio ${gymIndex + 1}?`)) {
+            state.caps[gymIndex].firstCompletedAt = null;
+            // Se não há mais nenhum treinador com este ginásio concluído, resetar o nível também
+            const hasAnyoneCompleted = state.trainers.some(t => t.gyms && t.gyms[gymIndex]);
+            if (!hasAnyoneCompleted) {
+              state.caps[gymIndex].level = null;
+            }
+            save();
+          }
+        });
+      });
+    }
+
+    // ====== Render ranking ======
+    function renderRanking(){
+      const tbody = document.querySelector('#rankTable tbody');
+      tbody.innerHTML = '';
+      // filtros
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const game = document.getElementById('gameFilter').value;
+      const sort = document.getElementById('sort').value;
+
+      let list = state.trainers.map(t=>({...t}));
+      if (q) list = list.filter(t => (t.name||'').toLowerCase().includes(q));
+      if (game) list = list.filter(t => t.game === game);
+
+      list.sort((a,b)=>{
+        if (sort==='name') return (a.name||'').localeCompare(b.name||'');
+        if (sort==='last') return (lastDoneAt(a)||Infinity) - (lastDoneAt(b)||Infinity);
+        // default gyms
+        const dg = gymsDone(b) - gymsDone(a);
+        if (dg !== 0) return dg;
+        const dl = (lastDoneAt(a)||Infinity) - (lastDoneAt(b)||Infinity);
+        if (dl !== 0) return dl;
+        return (a.name||'').localeCompare(b.name||'');
+      });
+
+      list.forEach((t, i)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i+1}</td>
+          <td>${t.name||'-'}</td>
+          <td>${t.game||'-'}</td>
+          <td>${gymsDone(t)}/8</td>
+          <td>${fmtDate(lastDoneAt(t))}</td>
+          <td>${t.locked? 'Sim' : 'Não'}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ====== Render lista de treinadores ======
+    function renderList(){
+      const wrap = document.getElementById('list');
+      wrap.innerHTML = '';
+      const tpl = document.getElementById('trainerTpl');
+      const uniques = uniquePokemonList();
+
+      state.trainers.forEach((t, idx)=>{
+        const node = tpl.content.cloneNode(true);
+        const card = node.querySelector('.trainer-card');
+        card.dataset.id = idx;
+        const name = node.querySelector('.name'); name.value = t.name || '';
+        const game = node.querySelector('.game'); game.value = t.game || 'SV';
+        const img = node.querySelector('img'); img.src = t.photo || '';
+        const photo = node.querySelector('.photo'); photo.value = t.photo || '';
+        const maxlvl = node.querySelector('.maxlvl'); maxlvl.value = t.maxlvl || '';
+        const gymsPill = node.querySelector('.gyms'); gymsPill.textContent = `${gymsDone(t)}/8`;
+        const enforce = node.querySelector('.chkUnique'); enforce.checked = !!t.unique;
+
+        const teamInputs = node.querySelectorAll('.team .p');
+        const team = t.team || Array(7).fill('');
+        teamInputs.forEach((inp, i)=>{ inp.value = team[i] || ''; inp.disabled = !!t.locked; });
+
+        // Duplicidade visual
+        const dupWrap = node.querySelector('[data-dup]');
+        dupWrap.innerHTML = '';
+        team.forEach(p=>{
+          const name = (p||'').trim().toLowerCase();
+          if(!name) return;
+          const you = t.unique;
+          const used = uniques.has(name) && !(you && uniques.has(name) && state.trainers.filter(tt=>tt.unique).some(tt=> (tt!==t) && (tt.team||[]).map(x=>x?.trim().toLowerCase()).includes(name)));
+          const span = document.createElement('span');
+          span.className = 'chip';
+          span.textContent = p;
+          if (used) { span.style.borderColor = '#ff6b6b'; span.style.color = '#ffb0b0'; span.title = 'Este Pokémon já está em outro time (exclusividade)'; }
+          dupWrap.appendChild(span);
+        });
+
+        // Botões de ginásio
+        const gymsBtns = node.querySelector('.gyms-buttons');
+        gymsBtns.innerHTML = '';
+        for(let g=1; g<=8; g++){
+          const done = t.gyms?.[g-1] || false;
+          const btn = document.createElement('button');
+          btn.textContent = `G${g} ${done? '✓' : ''}`;
+          btn.className = done? 'ok gym-btn' : 'gym-btn';
+          btn.title = done ? "Clique para desmarcar este ginásio" : "Clique para marcar este ginásio como concluído";
+          
+          btn.addEventListener('click', ()=>{
+            // Se já está marcado, vamos desmarcar
+            if (t.gyms?.[g-1]) {
+              t.gyms[g-1] = false;
+              t.gymsAt[g-1] = null;
+              
+              // Verificar se este era o único treinador com este ginásio concluído
+              const gymIndex = g-1;
+              const anyoneElseCompleted = state.trainers.some((other, otherIdx) => 
+                otherIdx !== idx && other.gyms && other.gyms[gymIndex]
+              );
+              
+              // Se não há mais ninguém com este ginásio concluído, resetar o cap
+              if (!anyoneElseCompleted) {
+                state.caps[gymIndex].firstCompletedAt = null;
+                state.caps[gymIndex].level = null;
+              } else {
+                // Se ainda há outros, atualizar o teto de nível
+                updateLevelCaps();
+              }
+              
+              save();
+              return;
+            }
+            
+            // Validar teto se já existe
+            const cap = state.caps[g-1];
+            const lvl = parseInt(maxlvl.value || t.maxlvl || 0, 10) || 0;
+            if (cap.level != null && lvl > cap.level){
+              alert(`Este ginásio possui teto de nível ${cap.level}. Seu maior nível (${lvl}) excede o teto.`);
+              return;
+            }
+            
+            // Marcar conclusão
+            t.gyms = t.gyms || Array(8).fill(false);
+            t.gymsAt = t.gymsAt || Array(8).fill(null);
+            t.gyms[g-1] = true;
+            t.gymsAt[g-1] = now();
+
+            // Atualizar o teto de nível
+            if (lvl > 0) {
+              if (state.caps[g-1].level === null || lvl > state.caps[g-1].level) {
+                state.caps[g-1].level = lvl;
+              }
+            }
+            
+            // Se é o primeiro do ginásio no mundo, define o prazo
+            if (!state.caps[g-1].firstCompletedAt){
+              state.caps[g-1].firstCompletedAt = t.gymsAt[g-1];
+            }
+            
+            save();
+          });
+          gymsBtns.appendChild(btn);
+        }
+
+        // Eventos gerais
+        node.querySelector('.btnLock').addEventListener('click', ()=>{ t.locked = !t.locked; save(); });
+        node.querySelector('.btnRemove').addEventListener('click', ()=>{ if(confirm('Remover treinador?')){ state.trainers.splice(idx,1); updateLevelCaps(); save(); } });
+        node.querySelector('.btnApplyPhoto').addEventListener('click', ()=>{ t.photo = photo.value.trim(); save(); });
+        node.querySelector('.btnSave').addEventListener('click', ()=>{
+          t.name = name.value.trim();
+          t.game = game.value;
+          t.photo = photo.value.trim();
+          t.maxlvl = parseInt(maxlvl.value||0,10) || 0;
+          t.team = Array.from(teamInputs).map(i=>i.value.trim());
+          t.unique = enforce.checked;
+          
+          // Valida exclusividade se marcado
+          if (t.unique){
+            const pool = uniquePokemonList();
+            const duplicates = t.team.filter(p=>p).map(p=>p.toLowerCase()).filter((p, i, arr)=> arr.indexOf(p) !== i || pool.has(p));
+            if (duplicates.length){
+              alert('Atenção: alguns Pokémon já estão em uso por outros treinadores com exclusividade.');
+            }
+          }
+          
+          // Se o treinador tem ginásios concluídos, atualizar os tetos de nível
+          if (t.gyms && t.gyms.some(g => g)) {
+            updateLevelCaps();
+          }
+          
+          save();
+        });
+        node.querySelector('.btnCompleteAll').addEventListener('click', ()=>{
+          if(!confirm('Marcar todos os 8 ginásios como concluídos para este treinador?')) return;
+          t.gyms = Array(8).fill(true);
+          t.gymsAt = Array(8).fill(0).map((_,i)=> now() + i*1000);
+          
+          // Atualizar os tetos de nível
+          updateLevelCaps();
+          save();
+        });
+
+        wrap.appendChild(node);
+      });
+    }
+
+    function renderAll(){ renderCaps(); renderRanking(); renderList(); }
+
+    // ====== Add, Export, Import ======
+    document.getElementById('btnAdd').addEventListener('click', ()=>{
+      state.trainers.push({ name:'', game:'SV', team:Array(7).fill(''), gyms:Array(8).fill(false), gymsAt:Array(8).fill(null), locked:false, maxlvl:0, photo:'', unique:false });
+      save();
+    });
+
+    document.getElementById('btnExport').addEventListener('click', ()=>{
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'desafio_pokemon_dados.json'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importFile').addEventListener('change', (e)=>{
+      const file = e.target.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt)=>{
+        try {
+          const data = JSON.parse(evt.target.result);
+          if (data && data.trainers && data.caps) { 
+            state = data; 
+            // Garantir que os tetos estão atualizados após importação
+            updateLevelCaps();
+            save(); 
+          }
+          else if (data && data.trainers) { 
+            state.trainers = data.trainers; 
+            updateLevelCaps();
+            save(); 
+          }
+          else { alert('Arquivo inválido.'); }
+        } catch(err){ alert('Erro ao importar: '+ err.message); }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btnApply').addEventListener('click', renderAll);
+    document.getElementById('btnClear').addEventListener('click', ()=>{ document.getElementById('q').value=''; document.getElementById('gameFilter').value=''; document.getElementById('sort').value='gyms'; renderAll(); });
+
+    // ====== Inicialização ======
+    // Garantir que os tetos estão atualizados ao carregar
+    updateLevelCaps();
+    renderAll();
+    // Atualiza contadores a cada minuto
+    setInterval(renderCaps, 60000);
+  </script>
+</body>
+</html>
